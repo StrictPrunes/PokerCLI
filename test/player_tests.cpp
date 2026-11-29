@@ -144,7 +144,7 @@ TEST_CASE("ace low straight"){
     REQUIRE(output.getCards() == expCards);
 }
 
-TEST_CASE("straight with duplicates"){
+TEST_CASE("straight with duplicates in middle"){
     Player test;
     test.addCard(Card(6,1));
     test.addCard(Card(1,2));
@@ -158,6 +158,26 @@ TEST_CASE("straight with duplicates"){
     Deck output = test.highHand(commCards);
 
     vector<Card> expCards = {Card(6,1), Card(5,0), Card(4,3), Card(3,2), Card(2,1)};
+
+    REQUIRE(output.getHandType() == 5);
+    REQUIRE(output.getCards() == expCards);
+    
+}
+
+TEST_CASE("straight with duplicates in the beginning"){
+    Player test;
+    test.addCard(Card(6,1));
+    test.addCard(Card(1,2));
+
+    Deck commCards;
+    commCards.addCard(Card(5,0));
+    commCards.addCard(Card(6,3));
+    commCards.addCard(Card(3,2));
+    commCards.addCard(Card(2,1));
+    commCards.addCard(Card(4,0));
+    Deck output = test.highHand(commCards);
+
+    vector<Card> expCards = {Card(6,3), Card(5,0), Card(4,0), Card(3,2), Card(2,1)};
 
     REQUIRE(output.getHandType() == 5);
     REQUIRE(output.getCards() == expCards);

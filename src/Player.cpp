@@ -45,9 +45,6 @@ Deck Player::highHand(const Deck& communityCards){
     for(int i = 0; i < plrHand.size() - 1; i++){
         //check for duplicates
         if(plrHand[i].getRank() == plrHand[i+1].getRank()){
-            if(numStraight == 1){
-                tempIndex++;
-            }
             continue;
         }
 

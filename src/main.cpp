@@ -174,7 +174,11 @@ Player playerCreation(const vector<Player>& players){
     cin.ignore(numeric_limits<streamsize>::max(),'\n');
     getline(cin, name);
     cout << "Enter chips: ";
-    cin >> chips;
+    while (!(cin >> chips)) {
+        cout << "Invalid input. Please enter a number.\n";
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');    
+    }
 
     return Player(name, chips);
 }
