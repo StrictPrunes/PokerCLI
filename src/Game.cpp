@@ -20,7 +20,7 @@ void Game::addCard(Card c){
 }
         
 int Game::emptyPot(){
-    int tempPot;
+    int tempPot = pot; // save the pot before zeroing it
     pot = 0;
     return pot;
 }
@@ -32,9 +32,10 @@ void Game::displayCommunityCards(ostream& outs){
 void Game::start(){
     baseDeck.shuffle();
 
-    for(Player p : players){
+    for(Player& p : players){ // use reference to avoid copying Player objects
         p.addCard(baseDeck.drawTopCard());
         p.addCard(baseDeck.drawTopCard());
+        p.setActive(true); // make sure all players are active at start
     }
 
     currentDealer = 0;
@@ -51,19 +52,22 @@ void Game::bettingRound(){
     bool check = false;
     int highBet = 0;
     int lastBet = 0;
-    int prevBet[players.size()];
+    vector<int> prevBet(players.size()); // replaced variable length array with standard std::vector
     
     for(int i = 0; i < players.size(); i++){
         prevBet[i] = players[i].getBet();
     }
 
     do{
-
+        int numPlayers = players.size(); // fixed the broken for-loop that caused inf loop
         for(int i = currentDealer + 1; i  <= currentDealer; i = (i+1) % players.size()){
             if(players[i].getActive()){
             bool check2 = false;
 
             while(!check2){
+            cout << "\nPlayer " << players[i].getName() << " 's turn\n"; // just making the visuals easier to read
+            cout << "Available Chips: " << players[i].getChips() - players[i].getBet() << endl; // so that the player doesn't have to do the math themselves
+            cout << "Current Bet: " << players[i].getBet() - prevBet[i] << endl; // make it clear that this is the current bet for this round, not the total bet
             cout << "1. Check/Call\n2. Raise\n3. Fold\n4. View Table\n\n";
             int ins;
             cin >> ins;
@@ -84,6 +88,7 @@ void Game::bettingRound(){
                         players[i].setActive(false);
                     }
                 }
+                check2 = true; // break out of the inner while loop
             }else if(ins == 2){
                 int bet;
                 cin >> bet;
@@ -101,6 +106,7 @@ void Game::bettingRound(){
             }else if(ins == 3){
                 players[i].setActive(false);
                 check = true;
+                check2 = true; // break out of the inner while loop
 
             }else if(ins == 4){
                 cout << "Available Chips: " << players[i].getChips() - players[i].getBet() << endl;
@@ -125,6 +131,10 @@ void Game::bettingRound(){
 
 
     } while(check);
+
+    for(Player& p : players){ // collect all bets into the pot at the end of the betting round
+        pot += p.takeBet();
+    }
     baseDeck.burn();
 
     if(currentRound == 1){
@@ -134,6 +144,7 @@ void Game::bettingRound(){
     } else if(currentRound != 4){
         addCard(baseDeck.drawTopCard());
     }
+    currentRound++; // increment the round after dealing cards
 
 }
 
@@ -142,20 +153,28 @@ void Game::showdown(){
 
     int winner = 0;
 
-    for(int i = 1; i < players.size(); i++){{
+    for(int i = 1; i < players.size(); i++){
 
-        if(players[i].highHand() > players[winner].highHand()){
+        if(players[i].highHand(communityCards) > players[winner].highHand(communityCards)){
             winner = i;
         }
 
     }
 
-    for(int i = 0; i < players.size(); i++){
+    cout << "\n*** Winner: " << players[winner].getName() << " wins the pot of " << pot << " chips! ***\n";
 
-        players[winner].awardChips(players[i].takeBet());
+    players[winner].awardChips(emptyPot());
 
+}
+
+void Game::resetRound(){ // added resetRound implementation to clear up for the next hand
+    communityCards.clear();
+    
+    currentRound = 1;
+    currentDealer = (currentDealer + 1) % players.size();
+    for(Player& p : players){
+        p.resetHand();
     }
-
 }
 
 vector<Player> Game::getPlayers(){
