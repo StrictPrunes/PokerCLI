@@ -55,7 +55,9 @@ istream& operator>>(istream& ins, Card& card1){
     string rank, suit;
 
     ins >> rank >> of >> suit;
-    bool foundRank, foundSuit;
+
+    // prevent undefined behavior
+    bool foundRank = false, foundSuit = false;
     for(int i = 0; i < 13; i++){
         if(rank == rankName[i]){
             card1.rank = i+1;
