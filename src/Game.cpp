@@ -107,10 +107,12 @@ void Game::bettingRound(){
                         }
                     }else if(ins == 2){
                         int bet;
-                        do{
-                            cout << "Input your bet: ";
-                            cin >> bet;
-                        } while(bet > 0);
+                        cout << "Input your bet: ";
+                        while (!(cin >> bet) || bet <= 0) {
+                            cout << "Invalid input. Please enter a number.\n";
+                            cin.clear();
+                            cin.ignore(numeric_limits<streamsize>::max(), '\n');                            
+                        }
                         if(bet > highBet && bet > lastBet && bet <= players[i].getChips() - players[i].getBet()){
                             players[i].makeBet(bet);
                             highBet = highBet + bet;
