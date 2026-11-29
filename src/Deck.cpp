@@ -8,11 +8,11 @@ using namespace std;
 
 Deck::Deck() {
     numCards = 0;
-    handType = {-1};
+    handType = -1;
 }
 
 Deck::Deck(vector<Card> c, int handType) : cards(c), handType(handType){
-
+    numCards = c.size(); // ensure numCards is updated
 }
 
 Card Deck::drawTopCard(){
@@ -60,6 +60,7 @@ Card Deck::findHighCard() const {
 }
 
 void Deck::shuffle(){
+    cards.clear(); // prevents deck from dulicating to many cards
     numCards = 52;
     for (int i = 0; i < 4; i++){
         for (int n = 1; n < 14; n++){
@@ -72,15 +73,23 @@ void Deck::shuffle(){
         int r = rand() % 52;
         Card temp = cards[i];
 
-        cards[i] = cards[r-1];
-        cards[r-1] = temp;
+        cards[i] = cards[r]; // fixed out of bounds (r-1 could be -1)
+        cards[r] = temp;
 
     }
 
 }
 
 void Deck::burn(){
-    cards.pop_back();
+    if (!cards.empty()) {
+        cards.pop_back();
+        numCards--;
+    }
+}
+
+void Deck::clear() {
+    cards.clear();
+    numCards = 0;
 }
 
 vector<Card> Deck::getCards() const{
@@ -91,6 +100,22 @@ void Deck::setHandType(int newVal){
     handType = newVal;
 }
 
-int Deck::getHandType(){
+int Deck::getHandType() const{
     return handType;
+}
+
+bool operator>(const Deck& d1, const Deck& d2){
+    if(d1.handType != d2.handType){
+        return d1.handType < d2.handType;
+    }
+
+    for (size_t i = 0; i < d1.cards.size() && i < d2.cards.size(); ++i) {
+        if (d1.cards[i] > d2.cards[i]) return true;
+        if (d2.cards[i] > d1.cards[i]) return false;
+    }
+    return false;
+}
+
+bool operator<(const Deck& d1, const Deck& d2){
+    return d2 > d1;
 }
