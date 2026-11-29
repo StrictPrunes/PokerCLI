@@ -29,6 +29,9 @@ class Game {
         void showdown();
         //determines which players has the best hand and awards pot to that player
 
+        void resetRound();
+        //resets the round, clears community cards, resets player hands, sets turn to dealer
+
         vector<Player> getPlayers();
         //returns current players
         int getPot();
