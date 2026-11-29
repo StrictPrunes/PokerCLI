@@ -30,9 +30,14 @@ class Deck {
         void burn();
         //discard top card
 
+        void clear();
+
         vector<Card> getCards() const;
         void setHandType(int newVal);
-        int getHandType();
+        int getHandType() const;
+
+        friend bool operator>(const Deck& deck1, const Deck& deck2);
+        friend bool operator<(const Deck& deck1, const Deck& deck2);
 
     private:
         vector<Card> cards;
