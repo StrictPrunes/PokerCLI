@@ -5,16 +5,15 @@
 
 using namespace std;
 
-Player::Player(Deck newHand, string newName, int newChips) : hand(newHand), name(newName), chips(newChips), bet(0){
+Player::Player(Deck newHand, string newName, int newChips) : hand(newHand), name(newName), chips(newChips), bet(0), active(true){
 
 }
 
-Player::Player(string newName, int newChips) : name(newName), chips(newChips), bet(0){
+Player::Player(string newName, int newChips) : name(newName), chips(newChips), bet(0), active(true){
 
 }
 
 Player::Player() : chips(0), bet(0), active(false){
-
 }
 
 Deck Player::highHand(const Deck& communityCards){
