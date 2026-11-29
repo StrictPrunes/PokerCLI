@@ -10,6 +10,7 @@ using namespace std;
 class Game {
     public:
         Game();
+        Game(int newPot, int newDealer, int newCurrentRound, vector<Player> newPlayers, Deck newCommunityCards, Deck newBaseDeck);
         
         void addPlayer(Player newPlayer);
         //add a new player

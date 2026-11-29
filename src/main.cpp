@@ -40,7 +40,6 @@ int main(){
 
         cin.ignore(numeric_limits<streamsize>::max(),'\n');
         
-        // CHANGED: Uncommented game.start()
         game.start(); 
         
         for(int i = 0; i < 4; i++){
@@ -48,13 +47,11 @@ int main(){
             game.bettingRound();
         }
         
-        // CHANGED: Uncommented game.showdown()
         game.showdown(); 
         
         cout << "\nPress ENTER to continue to the next hand...";
         cin.get();
 
-        // CHANGED: Added resetRound to prepare the board for the next hand
         game.resetRound(); 
 
         prevGame = true;

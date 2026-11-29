@@ -15,7 +15,7 @@ Card::Card(int new_rank, int new_suit){
     suit = new_suit;
 
     if(!isValid()){
-        cout << "Invalid Card. Exiting...";
+        cout << " Invalid Card of Rank " << new_rank << " and Suit " << new_suit << ". Exiting...";
         exit(1);
     }
 }

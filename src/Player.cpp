@@ -44,8 +44,11 @@ Deck Player::highHand(const Deck& communityCards){
     int tempIndex = 0;
     for(int i = 0; i < plrHand.size() - 1; i++){
         //check for duplicates
-        if(plrHand[i].getRank() == plrHand[i-1].getRank()){
-            break;
+        if(plrHand[i].getRank() == plrHand[i+1].getRank()){
+            if(numStraight == 1){
+                tempIndex++;
+            }
+            continue;
         }
 
         if(plrHand[i].getRank() == 1 && plrHand.at(i+1).getRank() == 13){
@@ -64,6 +67,7 @@ Deck Player::highHand(const Deck& communityCards){
         //save index of highest card in straight
         if(numStraight >= 5){
             straightIndex = tempIndex;
+            break;
         }
     }
 
@@ -138,13 +142,22 @@ Deck Player::highHand(const Deck& communityCards){
     //next is straight
     if(straightIndex != -1){
         vector<Card> out;
+        int straight = 5;
         if(plrHand[straightIndex].getRank() == 5){
-            out = vector<Card>(plrHand.begin() + straightIndex, plrHand.begin() + straightIndex + 4);
-            out.push_back(plrHand[0]);
-        } else{
-            out = vector<Card>(plrHand.begin() + straightIndex, plrHand.begin() + straightIndex + 5);
+            straight = 4;
         }
 
+        for(int i = straightIndex; out.size() < straight; i++){
+            if(!out.empty() && out.back().getRank() == plrHand[i].getRank()){
+                continue;
+            }
+            out.push_back(plrHand[i]);
+        }
+        
+        if(straight == 4){
+            out.push_back(plrHand[0]);
+        }
+        
         Deck outs(out, 5);
         return outs;
     }
