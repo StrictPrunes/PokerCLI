@@ -7,51 +7,57 @@
 using namespace std;
 
 int startScreen();
-//Clears terminal window, then displays 1. New game, 2. Continue Last Game, 3. Rules, 4. Exit
-//Continue last game will be unavailable if prevGame is false
-//returns 1, 2, 3, 0
 void rules();
-//Clears terminal window and displays poker rules
-//exits rule display on input of 1
 Player playerCreation(const vector<Player>& players);
-//Clears terminal window, ui for player creation. displays current players and input areas for a new player
 int startSelection();
 void topBanner(string page);
 
 int main(){
     Game game;
-    bool prevGame;
+    bool prevGame = false;
 
     cout << "\33[?1049h"; //enter alternate screen buffer window
 
     int ins = startSelection();
 
     while(ins != 4){
-
         char cont = 'Y';
         
-        while(cont == 'Y' || cont == 'y'){
-            Player newPlayer = playerCreation(game.getPlayers());
-            game.addPlayer(newPlayer);
-            do {
-                if(cont != 'Y' && cont != 'y' && cont != 'N' && cont != 'n'){
-                    cout << "\nPlease select Y/N\n";
-                }
-                cout << "Add another player? (Y/N) ";
-                cin >> cont;
-            } while (cont != 'Y' && cont != 'y' && cont != 'N' && cont != 'n');
+        // Only ask for players if starting a completely new game
+        if (!prevGame) {
+            while(cont == 'Y' || cont == 'y'){
+                Player newPlayer = playerCreation(game.getPlayers());
+                game.addPlayer(newPlayer);
+                do {
+                    if(cont != 'Y' && cont != 'y' && cont != 'N' && cont != 'n'){
+                        cout << "\nPlease select Y/N\n";
+                    }
+                    cout << "Add another player? (Y/N) ";
+                    cin >> cont;
+                } while (cont != 'Y' && cont != 'y' && cont != 'N' && cont != 'n');
+            }
         }
 
         cin.ignore(numeric_limits<streamsize>::max(),'\n');
-        //game.start();
+        
+        // CHANGED: Uncommented game.start()
+        game.start(); 
+        
         for(int i = 0; i < 4; i++){
             topBanner("Round " + to_string(i + 1));
             game.bettingRound();
         }
-        //game.showdown();
+        
+        // CHANGED: Uncommented game.showdown()
+        game.showdown(); 
+        
+        cout << "\nPress ENTER to continue to the next hand...";
+        cin.get();
+
+        // CHANGED: Added resetRound to prepare the board for the next hand
+        game.resetRound(); 
 
         prevGame = true;
-
         ins = startSelection();
     }
     
@@ -62,12 +68,10 @@ int main(){
 
 void topBanner(string page){
     string disp = "POKER CLI - " + page + "\n";
-
     cout << "\033[2J\033[1;1H";
     cout << "=================================================================================================================================================================================================================\n";
     cout << right << setw(105) << disp;
     cout << "=================================================================================================================================================================================================================\n";
-
 }
 
 int startScreen(){
@@ -77,7 +81,6 @@ int startScreen(){
     cout << "1. New Game\n2. Continue Game\n3. Rules\n4. Exit\n\n";
     int ins;
     cin >> ins;
-
     return ins;
 }
 
