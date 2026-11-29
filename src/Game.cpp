@@ -1,10 +1,11 @@
 #include <iostream>
 #include "Game.hpp"
+#include <vector>
+#include <limits>
 
 using namespace std;
 
-Game::Game() : pot(0), currentRound(1){
-
+Game::Game() : pot(0), currentRound(1), currentDealer(0){
 }
 
 void Game::addPlayer(Player newPlayer){
@@ -20,9 +21,9 @@ void Game::addCard(Card c){
 }
         
 int Game::emptyPot(){
-    int tempPot = pot; // save the pot before zeroing it
+    int tempPot = pot; 
     pot = 0;
-    return pot;
+    return tempPot;
 }
         
 void Game::displayCommunityCards(ostream& outs){
@@ -32,111 +33,160 @@ void Game::displayCommunityCards(ostream& outs){
 void Game::start(){
     baseDeck.shuffle();
 
-    for(Player& p : players){ // use reference to avoid copying Player objects
+    for(Player& p : players){ 
         p.addCard(baseDeck.drawTopCard());
         p.addCard(baseDeck.drawTopCard());
-        p.setActive(true); // make sure all players are active at start
+        p.setActive(true); 
     }
 
-    currentDealer = 0;
-    players[(currentDealer+1) % players.size()].makeBet(5);
-    players[(currentDealer+2) % players.size()].makeBet(10);
-    pot += players[(currentDealer+1) % players.size()].takeBet();
-    pot += players[(currentDealer+2) % players.size()].takeBet();
+    if (players.size() >= 2) {
+        players[(currentDealer+1) % players.size()].makeBet(5);
+        players[(currentDealer+2) % players.size()].makeBet(10);
+    }
 
     currentPlayer = (currentDealer + 3) % players.size();
 }
         
 void Game::bettingRound(){
-
-    bool check = false;
     int highBet = 0;
-    int lastBet = 0;
-    vector<int> prevBet(players.size()); // replaced variable length array with standard std::vector
-    
-    for(int i = 0; i < players.size(); i++){
-        prevBet[i] = players[i].getBet();
+    for(Player& p : players){
+        if(p.getBet() > highBet) highBet = p.getBet();
     }
 
-    do{
-        int numPlayers = players.size(); // fixed the broken for-loop that caused inf loop
-        for(int i = currentDealer + 1; i  <= currentDealer; i = (i+1) % players.size()){
-            if(players[i].getActive()){
-            bool check2 = false;
+    bool roundOver = false;
+    int activePlayers = 0;
+    for(Player& p : players) {
+        if(p.getActive()) activePlayers++;
+    }
 
-            while(!check2){
-            cout << "\nPlayer " << players[i].getName() << " 's turn\n"; // just making the visuals easier to read
-            cout << "Available Chips: " << players[i].getChips() - players[i].getBet() << endl; // so that the player doesn't have to do the math themselves
-            cout << "Current Bet: " << players[i].getBet() - prevBet[i] << endl; // make it clear that this is the current bet for this round, not the total bet
-            cout << "1. Check/Call\n2. Raise\n3. Fold\n4. View Table\n\n";
-            int ins;
-            cin >> ins;
+    // If everyone folded except one, skip betting
+    if (activePlayers <= 1) {
+        currentRound++;
+        return; 
+    }
 
-            if(ins == 1){
-                if(players[i].getBet() - prevBet[i] == highBet){
-                    check = true;
-                }else if(highBet >  players[i].getBet() - prevBet[i]){
-                    int bet = highBet - players[i].getBet() - prevBet[i];
-                    if(bet <= players[i].getChips() - players[i].getBet()){
-                        players[i].makeBet(bet);
-                        cout << "Matched highest Bet: " << highBet << endl;
-                        check = true;
+    int i = (currentDealer + 1) % players.size();
+    if (currentRound == 1) {
+        i = (currentDealer + 3) % players.size();
+    }
+
+    int playersActed = 0;
+
+    while (!roundOver) {
+        if (players[i].getActive()) {
+            bool validAction = false;
+            
+            while (!validAction) {
+                
+                cout << "\n========================================\n";
+                cout << "--- CURRENT TABLE ---\n";
+                cout << "Community Cards:\n";
+                if (communityCards.isEmpty()) {
+                    cout << " (None yet)\n";
+                } else {
+                    communityCards.printDeck(cout);
+                }
+                cout << "----------------------------------------\n";
+                cout << "Player " << players[i].getName() << "'s turn:\n";
+                cout << "Available Chips: " << players[i].getChips() - players[i].getBet() << "\n";
+                cout << "Pot: " << pot << " | Highest Bet: " << highBet << " | Your Current Bet: " << players[i].getBet() << "\n";
+                
+            
+                cout << "1. Check/Call\n2. Raise\n3. Fold\n4. View Your Cards\n\nAction: ";
+                
+                int ins;
+                // Protect against invalid inputs (like typing letters) which causes skipping
+                if (!(cin >> ins)) {
+                    cin.clear();
+                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                    cout << "Invalid input. Please enter a number.\n";
+                    continue;
+                }
+
+                if (ins == 1) {
+                    int toCall = highBet - players[i].getBet();
+                    if (toCall > 0) {
+                        if (toCall <= players[i].getChips() - players[i].getBet()) {
+                            players[i].makeBet(toCall);
+                            cout << "> Called " << toCall << " chips.\n";
+                        } else {
+                            // All-in
+                            int allIn = players[i].getChips() - players[i].getBet();
+                            players[i].makeBet(allIn);
+                            cout << "> Went all-in with " << allIn << " chips.\n";
+                        }
                     } else {
-                        players[i].makeBet(players[i].getChips() - players[i].getBet());
-                        cout << "Bet max amount player can bet: " << players[i].getBet() - prevBet[i] << endl;
-                        check = true;
-                        players[i].setActive(false);
+                        cout << "> Checked.\n";
                     }
+                    validAction = true;
+                    playersActed++;
+                    
+                } else if (ins == 2) {
+                    cout << "Enter total raise amount (must be > " << highBet << "): ";
+                    int raiseTo;
+                    if (!(cin >> raiseTo)) {
+                        cin.clear();
+                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                        continue;
+                    }
+                    
+                    if (raiseTo > highBet && raiseTo <= players[i].getChips()) {
+                        int toAdd = raiseTo - players[i].getBet();
+                        players[i].makeBet(toAdd);
+                        highBet = raiseTo;
+                        cout << "> Raised to " << highBet << " chips.\n";
+                        validAction = true;
+                        playersActed = 1; // Reset actions because everyone else must now respond to the new raise
+                    } else {
+                        cout << "Invalid raise amount. You don't have enough chips or it's not higher than the current bet.\n";
+                    }
+                    
+                } else if (ins == 3) {
+                    players[i].setActive(false);
+                    cout << "> Folded.\n";
+                    validAction = true;
+                    activePlayers--;
+                    
+                } else if (ins == 4) {
+                
+                    cout << "\n--- YOUR CARDS ---\n";
+                    players[i].displayHand(cout);
+                    cout << "------------------\n";
                 }
-                check2 = true; // break out of the inner while loop
-            }else if(ins == 2){
-                int bet;
-                cin >> bet;
-
-                if(bet > highBet && bet > lastBet && bet <= players[i].getChips() - players[i].getBet()){
-                    players[i].makeBet(bet);
-                    highBet = highBet + bet;
-                    lastBet = bet;
-                    cout << "New highest Bet: " << highBet << endl;
-                    check = true;
-                } else{
-                    cout << "Bet is too high, or not >= the last raise" << endl;
-                }
-
-            }else if(ins == 3){
-                players[i].setActive(false);
-                check = true;
-                check2 = true; // break out of the inner while loop
-
-            }else if(ins == 4){
-                cout << "Available Chips: " << players[i].getChips() - players[i].getBet() << endl;
-                cout << "Players Cards: " << endl;
-                players[i].displayHand(cout);
-                cout << "Community Cards: " << endl;
-                communityCards.printDeck(cout);
-            }
-
-            }
-            }
-
-        }
-
-        check = false;
-        for(Player p : players){
-
-            if(p.getBet() != highBet && p.getActive()){
-                check = true;
             }
         }
 
+        // Check if the betting round is over
+        if (activePlayers <= 1) {
+            roundOver = true;
+        } else {
+            bool allMatched = true;
+            for (Player& p : players) {
+                // If an active player hasn't matched the high bet (and isn't all-in)
+                if (p.getActive() && p.getBet() != highBet && p.getChips() > p.getBet()) {
+                    allMatched = false;
+                    break;
+                }
+            }
+            // Round ends if everyone has matched the bet AND everyone has had at least one turn
+            if (allMatched && playersActed >= activePlayers) {
+                roundOver = true;
+            }
+        }
 
-    } while(check);
+        if (!roundOver) {
+            i = (i + 1) % players.size();
+        }
+    }
 
-    for(Player& p : players){ // collect all bets into the pot at the end of the betting round
+    // Collect all bets into the pot at the end of the round
+    for(Player& p : players){
         pot += p.takeBet();
     }
+
     baseDeck.burn();
 
+    // Deal community cards based on the round
     if(currentRound == 1){
         addCard(baseDeck.drawTopCard());
         addCard(baseDeck.drawTopCard());
@@ -144,32 +194,26 @@ void Game::bettingRound(){
     } else if(currentRound != 4){
         addCard(baseDeck.drawTopCard());
     }
-    currentRound++; // increment the round after dealing cards
-
+    currentRound++; 
 }
 
-        
 void Game::showdown(){
-
     int winner = 0;
 
     for(int i = 1; i < players.size(); i++){
-
-        if(players[i].highHand(communityCards) > players[winner].highHand(communityCards)){
+        // Only compare active players who haven't folded
+        if(players[i].getActive() && players[i].highHand(communityCards) > players[winner].highHand(communityCards)){
             winner = i;
         }
-
     }
 
-    cout << "\n*** Winner: " << players[winner].getName() << " wins the pot of " << pot << " chips! ***\n";
-
+    cout << "\n*** WINNER: " << players[winner].getName() << " wins pot of " << pot << " chips! ***\n";
+    
     players[winner].awardChips(emptyPot());
-
 }
 
-void Game::resetRound(){ // added resetRound implementation to clear up for the next hand
+void Game::resetRound(){
     communityCards.clear();
-    
     currentRound = 1;
     currentDealer = (currentDealer + 1) % players.size();
     for(Player& p : players){
@@ -184,6 +228,7 @@ vector<Player> Game::getPlayers(){
 int Game::getPot(){
     return pot;
 }
+
 int Game::getCurrentPlayer(){
     return currentPlayer;
 }
