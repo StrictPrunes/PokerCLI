@@ -279,3 +279,7 @@ bool Player::getActive(){
 bool Player::getAllIn(){
     return allIn;
 }
+
+void Player::setBet(int newVal){
+    bet = newVal;
+}
