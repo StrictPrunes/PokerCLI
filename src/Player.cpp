@@ -5,15 +5,15 @@
 
 using namespace std;
 
-Player::Player(Deck newHand, string newName, int newChips) : hand(newHand), name(newName), chips(newChips), bet(0), active(true){
+Player::Player(Deck newHand, string newName, int newChips) : hand(newHand), name(newName), chips(newChips), bet(0), active(true), allIn(false){
 
 }
 
-Player::Player(string newName, int newChips) : name(newName), chips(newChips), bet(0), active(true){
+Player::Player(string newName, int newChips) : name(newName), chips(newChips), bet(0), active(true), allIn(false){
 
 }
 
-Player::Player() : chips(0), bet(0), active(false){
+Player::Player() : chips(0), bet(0), active(false), allIn(false){
 }
 
 Deck Player::highHand(const Deck& communityCards){
@@ -256,6 +256,10 @@ void Player::setActive(bool newVal){
     active = newVal;
 }
 
+void Player::setAllIn(bool newVal){
+    allIn = newVal;
+}
+
 int Player::getBet(){
     return bet;
 }
@@ -270,4 +274,8 @@ string Player::getName(){
 
 bool Player::getActive(){
     return active;
+}
+
+bool Player::getAllIn(){
+    return allIn;
 }

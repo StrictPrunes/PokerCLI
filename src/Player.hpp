@@ -27,6 +27,10 @@ class Player {
         //outputs players hand
         void setActive(bool newVal);
         //sets active to newVal
+        void setAllIn(bool newVal);
+        //sets allIn to newVal
+        void setBet(int newVal);
+        //sets bet to newVal
 
         int getBet();
         //returns bet amount
@@ -36,11 +40,14 @@ class Player {
         //returns player name
         bool getActive();
         //returns true if player is active
+        bool getAllIn();
+        //returns if player is All-in
 
     private:
         Deck hand;
         string name;
         int chips;
         int bet;
-        bool active;    
+        bool active;   
+        bool allIn;
 };
