@@ -184,7 +184,8 @@ void Game::showdown(){
         if(players[i].getActive() || players[i].getAllIn()){
         int refund = players[i].getBet() - players[winner].getBet();
             if(refund > 0){
-                players[i].setBet(players[i].getBet() - refund);
+                int temp = players[i].getBet() - refund;
+                players[i].setBet(temp);
             }
         pot += players[i].takeBet();
         }
