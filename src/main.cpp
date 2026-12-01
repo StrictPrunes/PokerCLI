@@ -6,10 +6,10 @@
 
 using namespace std;
 
-int startScreen();
+int startScreen(int& contGame, bool prevGame);
 void rules();
-Player playerCreation(const vector<Player>& players);
-int startSelection();
+void playerCreation(const vector<Player>& players, Game& game);
+int startSelection(int& contGame, bool prevGame);
 void topBanner(string page);
 
 int main(){
@@ -18,34 +18,22 @@ int main(){
 
     cout << "\33[?1049h"; //enter alternate screen buffer window
 
-    int ins = startSelection();
     int contGame = 2;
+    int ins = startSelection(contGame, prevGame);
 
     while(ins != 4){
         char cont = 'Y';
         
-        // Only ask for players if starting a completely new game
-        if (!prevGame && contGame == 2) {
-            while(cont == 'Y' || cont == 'y'){
-                Player newPlayer = playerCreation(game.getPlayers());
-                game.addPlayer(newPlayer);
-                do {
-                    if(cont != 'Y' && cont != 'y' && cont != 'N' && cont != 'n'){
-                        cout << "\nPlease select Y/N\n";
-                    }
-                    cout << "Add another player? (Y/N) ";
-                    cin >> cont;
-                } while (cont != 'Y' && cont != 'y' && cont != 'N' && cont != 'n');
-            }
-        }
+        playerCreation(game.getPlayers(), game);
 
         cin.ignore(numeric_limits<streamsize>::max(),'\n');
         
         game.start(); 
-        
-        for(int i = 0; i < 4; i++){
-            topBanner("Round " + to_string(i + 1));
+        int curr;
+        while(curr < 5){
+            topBanner("Round " + to_string(curr));
             game.bettingRound();
+            curr = game.getRound();
         }
         
         game.showdown(); 
@@ -60,7 +48,7 @@ int main(){
 
         prevGame = true;
         if(contGame == 2){
-            ins = startSelection();
+            ins = startSelection(contGame, prevGame);
         }   
     }
     
@@ -77,7 +65,7 @@ void topBanner(string page){
     cout << "=================================================================================================================================================================================================================\n";
 }
 
-int startScreen(){
+int startScreen(int& contGame, bool prevGame){
     topBanner("WELCOME");
     cout << "WElCOME TO THE POKER CLI!\n\n";
     cout << "Please select one of the following options:\n";
@@ -87,6 +75,19 @@ int startScreen(){
         cout << "Invalid input. Please enter a valid number.\n";
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');    
+    }
+
+    if(ins ==2){
+        if(prevGame == false){
+            cout << "No previous game found. Please make another selection.";
+            while (!(cin >> ins) || ins > 4 || ins < 1 || ins == 2) {
+                cout << "No previous game found. Please make another selection.";
+                cin.clear();
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');    
+            }
+        } else {
+            contGame = 1;
+        }
     }
     return ins;
 }
@@ -155,42 +156,48 @@ void rules(){
 }
 
 
-int startSelection(){
+int startSelection(int& contGame, bool prevGame){
     int ins = -1;
 
     while(ins != 1 && ins != 2 && ins != 4){
-        ins = startScreen(); 
+        ins = startScreen(contGame, prevGame); 
 
         if (ins == 3) {
             rules();
-        } else if(ins != 1 && ins != 2 && ins != 4){               
-            cout << "Invalid input: Select 1, 2, 3, or 4";
         }
     }
-
     return ins;
 }
 
-Player playerCreation(const vector<Player>& players){
+void playerCreation(const vector<Player>& players, Game& game){
     topBanner("PLAYER CREATION");
     cout << "WELCOME TO PLAYER CREATION\n\nCurrent Players\n";
     for(Player p : players){
         cout << p.getName() << ": " << p.getChips() << " Chips\n";
     }
 
-    cout << "------------------------------------------------------\n\n";
-
-    string name;
-    int chips;
-    cout << "\nCreate a new player...\nEnter name: ";
-    cin.ignore(numeric_limits<streamsize>::max(),'\n');
-    getline(cin, name);
-    cout << "Enter chips: ";
-    while (!(cin >> chips) && chips > 0) {
-        cout << "Invalid input. Please enter a number.\n";
-        cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');    
+    char cont = 'Y';
+    do {
+        if(cont != 'Y' && cont != 'y' && cont != 'N' && cont != 'n'){
+            cout << "\nPlease select Y/N\n";
+        }
+        cout << "\nAdd another player? (Y/N) ";
+        cin >> cont;
+    } while (cont != 'Y' && cont != 'y' && cont != 'N' && cont != 'n');
+    
+    if(cont == 'Y' || cont == 'y'){
+        string name;
+        int chips;
+        cout << "\nCreating a new player...\nEnter name: ";
+        cin.ignore(numeric_limits<streamsize>::max(),'\n');
+        getline(cin, name);
+        cout << "Enter chips: ";
+        while (!(cin >> chips) || chips <= 0) {
+            cout << "Invalid input. Please enter a valid number.\n";
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');    
+        }
+        game.addPlayer(Player(name, chips));
+        playerCreation(game.getPlayers(), game);
     }
-
-    return Player(name, chips);
 }
