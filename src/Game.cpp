@@ -48,6 +48,10 @@ void Game::bettingRound(){
     int lastRaise = 0;
     vector<int> prevBet(players.size()); // replaced variable length array with standard std::vector
 
+    for(int i = 0; i < players.size(); i++){
+        prevBet[i] = players[i].getBet();
+    }
+
     if(currentRound == 1){
         if (players.size() >= 2) {
             if(5 <= players[(currentDealer+1) % players.size()].getChips() - players[(currentDealer+1) % players.size()].getBet()){
@@ -71,7 +75,6 @@ void Game::bettingRound(){
         }
     }
     for(int i = 0; i < players.size(); i++){
-        prevBet[i] = players[i].getBet();
         if(players[i].getBet() - prevBet[i] > highBet){
             highBet = players[i].getBet() - prevBet[i];
         }
