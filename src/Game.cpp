@@ -38,22 +38,43 @@ void Game::start(){
         p.addCard(baseDeck.drawTopCard()); 
     }
 
-    if (players.size() >= 2) {
-        players[(currentDealer+1) % players.size()].makeBet(5);
-        players[(currentDealer+2) % players.size()].makeBet(10);
-    }
     
 }
         
 void Game::bettingRound(){
 
     bool check = false;
-    int highBet = 10;
+    int highBet = 0;
     int lastRaise = 0;
     vector<int> prevBet(players.size()); // replaced variable length array with standard std::vector
-    
+
+    if(currentRound == 1){
+        if (players.size() >= 2) {
+            if(5 <= players[(currentDealer+1) % players.size()].getChips() - players[(currentDealer+1) % players.size()].getBet()){
+                players[(currentDealer+1) % players.size()].makeBet(5);
+            } else {
+                players[(currentDealer+1) % players.size()].makeBet(players[(currentDealer+1) % players.size()].getChips() - players[(currentDealer+1) % players.size()].getBet());
+                cout << "Bet max amount player can bet: " << players[(currentDealer+1) % players.size()].getBet() - prevBet[(currentDealer+1) % players.size()] << endl;
+                cout << "Player can win up to this amount" << endl;
+                players[(currentDealer+1) % players.size()].setActive(false);
+                players[(currentDealer+1) % players.size()].setAllIn(true);
+            }
+            if(10 <= players[(currentDealer+2) % players.size()].getChips() - players[(currentDealer+2) % players.size()].getBet()){
+                players[(currentDealer+2) % players.size()].makeBet(10);
+            } else {
+                players[(currentDealer+2) % players.size()].makeBet(players[(currentDealer+2) % players.size()].getChips() - players[(currentDealer+2) % players.size()].getBet());
+                cout << "Bet max amount player can bet: " << players[(currentDealer+2) % players.size()].getBet() - prevBet[(currentDealer+2) % players.size()] << endl;
+                cout << "Player can win up to this amount" << endl;
+                players[(currentDealer+2) % players.size()].setActive(false);
+                players[(currentDealer+2) % players.size()].setAllIn(true);
+            }
+        }
+    }
     for(int i = 0; i < players.size(); i++){
         prevBet[i] = players[i].getBet();
+        if(players[i].getBet() - prevBet[i] > highBet){
+            highBet = players[i].getBet() - prevBet[i];
+        }
     }
 
     do{
