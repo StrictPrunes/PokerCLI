@@ -163,9 +163,9 @@ void Game::bettingRound(){
         }
 
         check = false;
-        for(Player p : players){
+        for(int j = 0; j < players.size(); j++){
 
-            if(p.getBet() != highBet && p.getActive()){
+            if(players[j].getBet() - prevBet[j] != highBet && players[j].getActive()){
                 check = true;
             }
         }
