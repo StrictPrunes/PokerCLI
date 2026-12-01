@@ -159,17 +159,15 @@ void Game::bettingRound(){
 
                 }
             }
-
-            for(int n = 0; n < players.size(); n++){
             int folded = 0;
-            if(!players[n].getActive()){
-                folded++;
+            for(int n = 0; n < players.size(); n++){
+              if(!players[n].getActive()){
+                  folded++;
+                }
             }
             if(folded == players.size() - 1){
-                j = players.size();
+                break;
             }
-        }
-
         }
 
         check = false;
