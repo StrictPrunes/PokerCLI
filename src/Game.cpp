@@ -166,8 +166,8 @@ void Game::bettingRound(){
                 }
             }
             if(folded == players.size() - 1){
-                break;
                 currentRound = 4;
+                break;
             }
         }
 
@@ -177,16 +177,6 @@ void Game::bettingRound(){
             if(players[j].getBet() - prevBet[j] != highBet && players[j].getActive()){
                 check = true;
             }
-        }
-
-        int folded = 0;
-        for(int n = 0; n < players.size(); n++){
-            if(!players[n].getActive()){
-                folded++;
-            }
-        }
-        if(folded == players.size() - 1){
-            check = false;
         }
 
     } while(check);
