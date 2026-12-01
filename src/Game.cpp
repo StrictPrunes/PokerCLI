@@ -43,14 +43,14 @@ void Game::start(){
         players[(currentDealer+1) % players.size()].makeBet(5);
         players[(currentDealer+2) % players.size()].makeBet(10);
     }
-
+    
     currentPlayer = (currentDealer + 3) % players.size();
 }
         
 void Game::bettingRound(){
 
     bool check = false;
-    int highBet = 0;
+    int highBet = 10;
     int lastRaise = 0;
     vector<int> prevBet(players.size()); // replaced variable length array with standard std::vector
     
@@ -83,7 +83,7 @@ void Game::bettingRound(){
                     cout << "1. Check/Call\n2. Raise\n3. Fold\n4. View Your Cards\n\nAction: ";
                     
                     int ins;
-                    while (!(cin >> ins) || ins != 1 || ins != 2 || ins != 3 || ins != 4) {
+                    while (!(cin >> ins) || ins > 4 || ins < 1) {
                         cout << "Invalid input. Please enter a number.\n";
                         cin.clear();
                         cin.ignore(numeric_limits<streamsize>::max(), '\n');    
@@ -224,3 +224,7 @@ int Game::getPot(){
 int Game::getCurrentPlayer(){
     return currentPlayer;
 }
+
+ void Game::setRound(int newVal){
+    currentRound = newVal;
+ }
