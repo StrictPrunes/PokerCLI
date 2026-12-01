@@ -19,12 +19,13 @@ int main(){
     cout << "\33[?1049h"; //enter alternate screen buffer window
 
     int ins = startSelection();
+    int contGame = 2;
 
     while(ins != 4){
         char cont = 'Y';
         
         // Only ask for players if starting a completely new game
-        if (!prevGame) {
+        if (!prevGame && contGame == 2) {
             while(cont == 'Y' || cont == 'y'){
                 Player newPlayer = playerCreation(game.getPlayers());
                 game.addPlayer(newPlayer);
@@ -48,14 +49,19 @@ int main(){
         }
         
         game.showdown(); 
-        
-        cout << "\nPress ENTER to continue to the next hand...";
-        cin.get();
 
         game.resetRound(); 
+        cout << "\nWould you like to:\n1. Continue to next round.\n2. Return to main menu.\n";
+        while (!(cin >> contGame) || contGame < 1 || contGame > 2) {
+            cout << "Invalid input. Please enter a valid number.\n";
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');    
+        }
 
         prevGame = true;
-        ins = startSelection();
+        if(contGame == 2){
+            ins = startSelection();
+        }   
     }
     
     cout << "\33[?1049l"; //exit alternate screen buffer window
@@ -77,7 +83,11 @@ int startScreen(){
     cout << "Please select one of the following options:\n";
     cout << "1. New Game\n2. Continue Game\n3. Rules\n4. Exit\n\n";
     int ins;
-    cin >> ins;
+    while (!(cin >> ins) || ins > 4 || ins < 1) {
+        cout << "Invalid input. Please enter a valid number.\n";
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');    
+    }
     return ins;
 }
 
@@ -154,7 +164,7 @@ int startSelection(){
         if (ins == 3) {
             rules();
         } else if(ins != 1 && ins != 2 && ins != 4){               
-            cout << "Invalid input: Select 1, 2, 3, or 0";
+            cout << "Invalid input: Select 1, 2, 3, or 4";
         }
     }
 
@@ -168,13 +178,15 @@ Player playerCreation(const vector<Player>& players){
         cout << p.getName() << ": " << p.getChips() << " Chips\n";
     }
 
+    cout << "------------------------------------------------------\n\n";
+
     string name;
     int chips;
     cout << "\nCreate a new player...\nEnter name: ";
     cin.ignore(numeric_limits<streamsize>::max(),'\n');
     getline(cin, name);
     cout << "Enter chips: ";
-    while (!(cin >> chips)) {
+    while (!(cin >> chips) && chips > 0) {
         cout << "Invalid input. Please enter a number.\n";
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');    
