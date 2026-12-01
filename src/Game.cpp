@@ -35,8 +35,7 @@ void Game::start(){
 
     for(Player& p : players){ 
         p.addCard(baseDeck.drawTopCard());
-        p.addCard(baseDeck.drawTopCard());
-        p.setActive(true); 
+        p.addCard(baseDeck.drawTopCard()); 
     }
 
     if (players.size() >= 2) {
@@ -44,7 +43,6 @@ void Game::start(){
         players[(currentDealer+2) % players.size()].makeBet(10);
     }
     
-    currentPlayer = (currentDealer + 3) % players.size();
 }
         
 void Game::bettingRound(){
@@ -161,7 +159,7 @@ void Game::bettingRound(){
         addCard(baseDeck.drawTopCard());
     }
     currentRound++; // increment the round after dealing cards
-
+    currentDealer++;
 }
 
 void Game::showdown(){
