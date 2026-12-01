@@ -33,8 +33,8 @@ class Game {
         void resetRound();
         //resets the round, clears community cards, resets player hands, sets turn to dealer
 
-        void setRound(int newVal);
-        //sets round to newVal
+        int getRound();
+        //gets current round
 
         vector<Player> getPlayers();
         //returns current players

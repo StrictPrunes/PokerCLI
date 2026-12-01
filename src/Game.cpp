@@ -167,6 +167,7 @@ void Game::bettingRound(){
             }
             if(folded == players.size() - 1){
                 break;
+                currentRound = 4;
             }
         }
 
@@ -254,6 +255,6 @@ int Game::getCurrentPlayer(){
     return currentPlayer;
 }
 
- void Game::setRound(int newVal){
-    currentRound = newVal;
+ int Game::getRound(){
+    return currentRound;
  }
