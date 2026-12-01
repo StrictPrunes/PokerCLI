@@ -179,6 +179,16 @@ void Game::bettingRound(){
             }
         }
 
+        int folded = 0;
+        for(int n = 0; n < players.size(); n++){
+            if(!players[n].getActive()){
+                folded++;
+            }
+        }
+        if(folded == players.size() - 1){
+            check = false;
+        }
+
     } while(check);
 
     baseDeck.burn();
