@@ -79,9 +79,9 @@ int startScreen(int& contGame, bool prevGame){
 
     if(ins ==2){
         if(prevGame == false){
-            cout << "No previous game found. Please make another selection.";
+            cout << "No previous game found. Please make another selection. \n";
             while (!(cin >> ins) || ins > 4 || ins < 1 || ins == 2) {
-                cout << "No previous game found. Please make another selection.";
+                cout << "No previous game found. Please make another selection. \n";
                 cin.clear();
                 cin.ignore(numeric_limits<streamsize>::max(), '\n');    
             }
