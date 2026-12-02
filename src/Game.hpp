@@ -29,17 +29,19 @@ class Game {
         //takes bets from players, sets turn to dealer
         void showdown();
         //determines which players has the best hand and awards pot to that player
-
         void resetRound();
         //resets the round, clears community cards, resets player hands, sets turn to dealer
-
         int getRound();
         //gets current round
+        void newGame();
+        //resets game to its default state
 
         vector<Player> getPlayers();
         //returns current players
         int getPot();
         int getCurrentPlayer();
+
+        static void topBanner(string page);
     private:
         int pot;
         int currentPlayer;
@@ -49,4 +51,5 @@ class Game {
         vector<Player> players;
         Deck communityCards;
         Deck baseDeck;
+        static vector<string> handNames;
 };

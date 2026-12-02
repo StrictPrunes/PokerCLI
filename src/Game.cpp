@@ -2,8 +2,11 @@
 #include "Game.hpp"
 #include <vector>
 #include <limits>
+#include <iomanip>
 
 using namespace std;
+
+vector<string> Game::handNames = {"Royal Flush", "Straight Flush", "Four of a Kind", "Full House", "Flush", "Straight", "Three of a Kind", "Two Pair", "Pair", "High Card"};
 
 Game::Game() : pot(0), currentRound(1), currentDealer(0), highBet(0){
 }
@@ -224,9 +227,17 @@ void Game::showdown(){
         addCard(baseDeck.drawTopCard());
     }
 
+
+    Game::topBanner("Showdown");
+    cout << "\n========================================\n";
     cout << "Community Cards:\n";
     communityCards.printDeck(cout);
-    cout << "------------------\n";
+    cout << "----------------------------------------\n";
+    for(int k = 0; k < players.size(); k++){
+        cout << "Player " << k+1 << ": " << players[k].getName();
+        cout << " | Remaining Chips: " << players[k].getChips() - players[k].getBet() << " | Total Bet: " << players[k].getBet()<< "\n";;                    
+    }
+    cout << "Pot: " << pot << " | Highest Bet: " << highBet << endl;
 
     for (int i = 0; i < players.size(); i++) {
     if (players[i].getActive() || players[i].getAllIn() && players[i].getChips() > 0) {
@@ -355,3 +366,21 @@ int Game::getCurrentPlayer(){
  int Game::getRound(){
     return currentRound;
  }
+
+void Game::newGame(){
+    resetRound();
+    pot = 0;
+    currentDealer = 0;
+    currentRound = 1;
+    highBet = 0;
+    players.clear();
+    baseDeck.clear();
+}
+
+void Game::topBanner(string page){
+    string disp = "POKER CLI - " + page + "\n";
+    cout << "\033[2J\033[1;1H";
+    cout << "======================================================================================================================\n";
+    cout << right << setw(59) << disp;
+    cout << "======================================================================================================================\n";
+}
