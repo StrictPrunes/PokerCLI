@@ -38,6 +38,7 @@ class Deck {
 
         friend bool operator>(const Deck& deck1, const Deck& deck2);
         friend bool operator<(const Deck& deck1, const Deck& deck2);
+        friend bool operator==(const Deck& deck1, const Deck& deck2);
 
     private:
         vector<Card> cards;

@@ -216,7 +216,9 @@ void Game::bettingRound(){
 
 void Game::showdown(){
     int winner = -1;
+    int winnerCount = 0;
     pot = 0;
+    int allInPlayer = 0;
 
     while(communityCards.getCards().size() < 5){
         addCard(baseDeck.drawTopCard());
@@ -243,31 +245,79 @@ void Game::showdown(){
         return;
     }
 
-    if(players[winner].getAllIn() == true){
-        cout << players[winner].getName() << "didn't have enough to match the bet, but will win a partial amount" << endl;
-        players[winner].setActive(true);
-        players[winner].setAllIn(false);
+     for (int i = 0; i < players.size(); i++) {
+        if(players[i].highHand(communityCards) == players[winner].highHand(communityCards)){
+            winnerCount++;
+            if(players[i].getAllIn()){
+                allInPlayer++;
+            }
+        }
+     }
+
+    if(winnerCount == 1 || allInPlayer == 0){
+
+        if(players[winner].getAllIn() == true){
+            cout << players[winner].getName() << "didn't have enough to match the bet, but will win a partial amount" << endl;
+            players[winner].setActive(true);
+            players[winner].setAllIn(false);
+
+            for(int i = 0; i < players.size(); i++){
+            if(players[i].getActive() || players[i].getAllIn()){
+            int refund = players[i].getBet() - players[winner].getBet();
+                if(refund > 0){
+                    int temp = players[i].getBet() - refund;
+                    players[i].setBet(temp);
+                }
+            pot += players[i].takeBet();
+            }
+        }
+        }
+
+        for(int i = 0; i < players.size(); i++){      
+            pot += players[i].takeBet();
+            
+        }
 
         for(int i = 0; i < players.size(); i++){
-        if(players[i].getActive() || players[i].getAllIn()){
-        int refund = players[i].getBet() - players[winner].getBet();
-            if(refund > 0){
-                int temp = players[i].getBet() - refund;
-                players[i].setBet(temp);
+            if(players[i].highHand(communityCards) == players[winner].highHand(communityCards)){
+                cout << "\n*** WINNER: " << players[i].getName() << " wins " << pot / winnerCount << " chips! ***\n";
+                players[i].awardChips(pot / winnerCount);
             }
-        pot += players[i].takeBet();
         }
-    }
-    }
 
-    for(int i = 0; i < players.size(); i++){      
-        pot += players[i].takeBet();
         
-    }
+    } else {
+        int winnerPot = 0;
+        int tempPot = 0;
+        int highBet = 0;
+        for(int i = 0; i < players.size(); i++){
+            if(players[i].highHand(communityCards) == players[winner].highHand(communityCards)){
+                winnerPot += players[i].getBet();
+                if(players[i].getBet() > highBet){
+                    highBet = players[i].getBet();
+                }
+            }
+        }
+        for(int i = 0; i < players.size(); i++){
+            int refund = players[i].getBet() - highBet;
+                if(refund > 0){
+                    int temp = players[i].getBet() - refund;
+                    players[i].setBet(temp);
+                }   
+            tempPot += players[i].getBet();
+        }
+        for(int i = 0; i < players.size(); i++){
+            if(players[i].highHand(communityCards) == players[winner].highHand(communityCards)){
+                cout << "\n*** WINNER: " << players[i].getName() << " wins " << tempPot * (players[i].getBet() / winnerPot) << " chips! ***\n";
+                players[i].awardChips(tempPot * (players[i].getBet() / winnerPot));
+            }
+        }
+        for(int i = 0; i < players.size(); i++){      
+            pot += players[i].takeBet();
+            
+        }
 
-    cout << "\n*** WINNER: " << players[winner].getName() << " wins pot of " << pot << " chips! ***\n";
-    
-    players[winner].awardChips(pot);
+    }
 
     pot = 0;
      for(int i = 0; i < players.size(); i++){
