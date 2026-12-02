@@ -60,9 +60,9 @@ int main(){
 void topBanner(string page){
     string disp = "POKER CLI - " + page + "\n";
     cout << "\033[2J\033[1;1H";
-    cout << "=================================================================================================================================================================================================================\n";
-    cout << right << setw(105) << disp;
-    cout << "=================================================================================================================================================================================================================\n";
+    cout << "======================================================================================================================\n";
+    cout << right << setw(59) << disp;
+    cout << "======================================================================================================================\n";
 }
 
 int startScreen(int& contGame, bool prevGame){
@@ -175,16 +175,17 @@ void playerCreation(const vector<Player>& players, Game& game){
     for(Player p : players){
         cout << p.getName() << ": " << p.getChips() << " Chips\n";
     }
-
+    cout << "----------------------------------------------------------------\n";
     char cont = 'Y';
-    do {
-        if(cont != 'Y' && cont != 'y' && cont != 'N' && cont != 'n'){
-            cout << "\nPlease select Y/N\n";
-        }
-        cout << "\nAdd another player? (Y/N) ";
-        cin >> cont;
-    } while (cont != 'Y' && cont != 'y' && cont != 'N' && cont != 'n');
     
+    cout << "\nAdd another player? (Y/N) ";
+    while (!(cin >> cont) || cont != 'Y' && cont != 'y' && cont != 'N' && cont != 'n') {
+        cout << "\nPlease select Y/N\n";
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n'); 
+        cout << "\nAdd another player? (Y/N) ";
+    }
+
     if(cont == 'Y' || cont == 'y'){
         string name;
         int chips;

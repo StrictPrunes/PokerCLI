@@ -94,21 +94,25 @@ void Game::bettingRound(){
             if(players[i].getActive() && players[i].getChips() - players[i].getBet() > 0){
                 bool check2 = false;
                 
-                cout << "\n========================================\n";
-                cout << "--- CURRENT TABLE ---\n";
-                cout << "Community Cards:\n";
-                if (communityCards.isEmpty()) {
-                    cout << " (None yet)\n";
-                } else {
-                    communityCards.printDeck(cout);
-                }
-                cout << "----------------------------------------\n";
-                cout << "Player " << players[i].getName() << "'s turn:\n";
-                cout << "Available Chips: " << players[i].getChips() - players[i].getBet() << "\n";
-
-                cout << "Pot: " << pot << " | Highest Bet: " << highBet << " | Your Current Bet: " << players[i].getBet() << "\n";
+                
                 
                 while(!check2){
+                    cout << "\033[2J\033[1;1H";
+                    cout << "\n========================================\n";
+                    cout << "--- CURRENT TABLE ---\n";
+                    cout << "Community Cards:\n";
+                    if (communityCards.isEmpty()) {
+                        cout << " (None yet)\n";
+                    } else {
+                        communityCards.printDeck(cout);
+                    }
+                    cout << "----------------------------------------\n";
+                    for(int k = 0; k < players.size(); k++){
+                       cout << "Player " << k+1 << ": " << players[k].getName();
+                       cout << " | Available Chips: " << players[k].getChips() - players[k].getBet() << " | Current Bet: " << players[k].getBet()<< "\n";;                    
+                    }
+                    cout << "Pot: " << pot << " | Highest Bet: " << highBet;
+                    cout << "\n\nPlayer " << players[i].getName() << "'s turn:\n";
                     
                     cout << "1. Check/Call\n2. Raise\n3. Fold\n4. View Your Cards\n\nAction: ";
                     
@@ -163,9 +167,13 @@ void Game::bettingRound(){
                         check2 = true; // break out of the inner while loop
 
                     }else if(ins == 4){
+                        cout << "\033[2J\033[1;1H";
                         cout << "\n--- YOUR CARDS ---\n";
                         players[i].displayHand(cout);
                         cout << "------------------\n";
+                        cout << "Press ENTER to return to the choice selection...\n";
+                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                        cin.get();
                     }
 
                 }
