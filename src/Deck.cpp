@@ -110,8 +110,8 @@ bool operator>(const Deck& d1, const Deck& d2){
     }
 
     for (size_t i = 0; i < d1.cards.size() && i < d2.cards.size(); ++i) {
-        if (d1.cards[i] > d2.cards[i]) return true;
-        if (d2.cards[i] > d1.cards[i]) return false;
+        if (d1.cards[i].getRank() > d2.cards[i].getRank()) return true;
+        if (d2.cards[i].getRank() > d1.cards[i].getRank()) return false;
     }
     return false;
 }
