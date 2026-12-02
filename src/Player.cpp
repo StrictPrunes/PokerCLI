@@ -13,7 +13,7 @@ Player::Player(string newName, int newChips) : name(newName), chips(newChips), b
 
 }
 
-Player::Player() : chips(0), bet(0), active(false), allIn(false){
+Player::Player() : chips(0), bet(0), active(true), allIn(false){
 }
 
 Deck Player::highHand(const Deck& communityCards){

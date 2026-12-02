@@ -45,6 +45,7 @@ class Game {
         int currentPlayer;
         int currentDealer;
         int currentRound;
+        int highBet;
         vector<Player> players;
         Deck communityCards;
         Deck baseDeck;

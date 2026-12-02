@@ -29,7 +29,7 @@ int main(){
         cin.ignore(numeric_limits<streamsize>::max(),'\n');
         
         game.start(); 
-        int curr;
+        int curr = game.getRound();
         while(curr < 5){
             topBanner("Round " + to_string(curr));
             game.bettingRound();
