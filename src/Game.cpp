@@ -219,7 +219,7 @@ void Game::showdown(){
     cout << "------------------\n";
 
     for (int i = 0; i < players.size(); i++) {
-    if (players[i].getActive() || players[i].getAllIn()) {
+    if (players[i].getActive() || players[i].getAllIn() && players[i].getChips() > 0) {
 
         cout << "\n---" << players[i].getName() << "'s CARDS ---\n";
         players[i].displayHand(cout);
