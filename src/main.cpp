@@ -96,11 +96,10 @@ int startScreen(int& contGame, bool prevGame){
 void rules(){
     topBanner("POKER RULES");
 
-    cout << "======================= HOW TO PLAY =======================\n\n";
+   cout << "======================= HOW TO PLAY =======================\n\n";
 
     cout << "1. Check:\n";
-    cout << "   Pass the action to the next player without betting.\n";
-    cout << "   Only allowed when no bet has been made in the current round.\n\n";
+    cout << "   Pass the action to the next player without betting.\n\n";
 
     cout << "2. Bet:\n";
     cout << "   Put chips into the pot to start the betting for the round.\n\n";
@@ -109,30 +108,24 @@ void rules(){
     cout << "   Match the current highest bet by putting in enough chips.\n\n";
 
     cout << "4. Raise:\n";
-    cout << "   Increase the current bet, forcing other players to either\n";
-    cout << "   match the new amount, raise again, or fold.\n\n";
+    cout << "   Increase the current bet, forcing other players to either match the new amount, raise again, or fold.\n\n";
 
     cout << "5. Fold:\n";
-    cout << "   Give up your hand and leave the current round.\n";
-    cout << "   Any chips already contributed to the pot are forfeited.\n\n";
+    cout << "   Give up your hand and leave the current round. Any chips already contributed to the pot are forfeited.\n\n";
 
     cout << "======================= GAME TERMS ========================\n\n";
 
     cout << "6. Blinds:\n";
-    cout << "   Forced bets made before the cards are dealt.\n";
-    cout << "   The player left of the dealer posts the Small Blind,\n";
-    cout << "   and the next player posts the Big Blind.\n\n";
+    cout << "   Forced bets made before the cards are dealt. The player left of the dealer posts the Small Blind, and the next player posts the Big Blind.\n\n";
 
     cout << "7. Pot:\n";
     cout << "   The total amount of chips bet by all players during a hand.\n\n";
 
     cout << "8. Dealer Button:\n";
-    cout << "   Indicates the dealer position and moves clockwise after\n";
-    cout << "   each hand. It determines who posts the blinds.\n\n";
+    cout << "   Indicates the dealer position and moves clockwise after each hand. It determines who posts the blinds.\n\n";
 
     cout << "9. Community Cards:\n";
-    cout << "   Five shared cards placed face-up in the middle of the table.\n";
-    cout << "   All remaining players can use these cards to make their hand.\n\n";
+    cout << "   Five shared cards placed face-up in the middle of the table. All remaining players can use these cards to make their hand.\n\n";
 
     cout << "======================= HAND RANKINGS =====================\n\n";
 
