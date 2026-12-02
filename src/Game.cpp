@@ -46,6 +46,17 @@ void Game::bettingRound(){
     bool check = false;
     bool end = false;
     int lastRaise = 0;
+    int count = 0;
+
+     for(int i = 0; i < players.size(); i++){
+        if(players[i].getActive()){
+           count++;
+        }
+    }
+    if(count < 2){
+            currentRound = 5;
+            return;
+        }
 
     if(currentRound == 1){
         if (players.size() >= 2) {
@@ -80,7 +91,7 @@ void Game::bettingRound(){
     do{
         for(int j = 0; j < players.size(); j++){
             int i = (currentDealer+j+1) % players.size();
-            if(players[i].getActive()){
+            if(players[i].getActive() && players[i].getChips() - players[i].getBet() > 0){
                 bool check2 = false;
                 
                 cout << "\n========================================\n";
@@ -199,8 +210,21 @@ void Game::showdown(){
     int winner = -1;
     pot = 0;
 
+    while(communityCards.getCards().size() < 5){
+        addCard(baseDeck.drawTopCard());
+    }
+
+    cout << "Community Cards:\n";
+    communityCards.printDeck(cout);
+    cout << "------------------\n";
+
     for (int i = 0; i < players.size(); i++) {
     if (players[i].getActive() || players[i].getAllIn()) {
+
+        cout << "\n---" << players[i].getName() << "'s CARDS ---\n";
+        players[i].displayHand(cout);
+        cout << "------------------\n";
+        
         if (winner == -1 || players[i].highHand(communityCards) > players[winner].highHand(communityCards)) {
             winner = i;
         }
@@ -209,13 +233,6 @@ void Game::showdown(){
 
     if (winner == -1) {
         return;
-    }
-
-    for(int i = 0; i < players.size(); i++){
-        // Only compare active players who haven't folded
-        if((players[i].getActive() || players[i].getAllIn()) && players[i].highHand(communityCards) > players[winner].highHand(communityCards)){
-            winner = i;
-        }
     }
 
     if(players[winner].getAllIn() == true){
