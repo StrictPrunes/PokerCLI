@@ -89,7 +89,7 @@ int startScreen(int& contGame, bool prevGame){
 void rules(){
     Game::topBanner("POKER RULES");
 
-   cout << "======================= HOW TO PLAY =======================\n\n";
+    cout << "======================= HOW TO PLAY =======================\n\n";
 
     cout << "1. Check:\n";
     cout << "   Pass the action to the next player without betting.\n\n";
