@@ -321,7 +321,7 @@ void Game::showdown(){
 
         //Split winnings based on how many players won
         for(int i = 0; i < players.size(); i++){
-            if(players[i].highHand(communityCards) == players[winner].highHand(communityCards)){
+            if(players[i].highHand(communityCards) == players[winner].highHand(communityCards) && (players[i].getActive() || players[i].getAllIn())){
                 cout << "\n*** WINNER: " << players[i].getName() << " wins " << pot / winnerCount << " chips! ***\n";
                 players[i].awardChips(pot / winnerCount);
             }
@@ -353,8 +353,8 @@ void Game::showdown(){
         //Display all winners and award each a partial amount of the pot
         for(int i = 0; i < players.size(); i++){
             if(players[i].highHand(communityCards) == players[winner].highHand(communityCards) && (players[i].getActive() || players[i].getAllIn())){
-                cout << "\n*** WINNER: " << players[i].getName() << " wins " << tempPot * (players[i].getBet() / winnerPot) << " chips! ***\n";
-                players[i].awardChips(tempPot * (players[i].getBet() / winnerPot));
+                cout << "\n*** WINNER: " << players[i].getName() << " wins " << (tempPot * players[i].getBet()) / winnerPot << " chips! ***\n";
+                players[i].awardChips((tempPot * players[i].getBet()) / winnerPot);
             }
         }
         //Take chips from players
