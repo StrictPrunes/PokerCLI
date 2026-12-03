@@ -84,7 +84,21 @@ Deck Player::highHand(const Deck& communityCards){
     }
 
     //check for four of a kind
-    for(int i = 12; i >= 0; i--){
+    //check ace first
+    if(numRank[0] == 4){
+        vector<Card> out;
+        copy_if(plrHand.begin(), plrHand.end(), back_inserter(out),
+        [](Card c) { return c.getRank() == 1; });
+        for(Card c : plrHand){ 
+            if(c.getRank() != 1){
+                out.push_back(c);
+                break;
+            }    
+        }
+        Deck outs(out, 2);
+        return outs;
+    }
+    for(int i = 12; i >= 1; i--){
         if(numRank[i] == 4){
             vector<Card> out;
             copy_if(plrHand.begin(), plrHand.end(), back_inserter(out),
@@ -104,22 +118,28 @@ Deck Player::highHand(const Deck& communityCards){
     int threeRank = -1;
     int pairRank1 = -1;
     int pairRank2 = -1;
-    for(int i = 12; i >= 0; i--){
+    if(numRank[0] == 3){ //three aces
+        threeRank = 1;
+    } else if(numRank[0] == 2){ //pair of aces
+        pairRank1 = 1;
+    }
+    for(int i = 12; i >= 1; i--){
         if(threeRank == -1 && numRank[i] == 3){
             threeRank = i+1;
-        } else if(pairRank1 == -1 && numRank[i] == 2){
+        } else if(pairRank1 == -1 && numRank[i] >= 2){
             pairRank1 = i+1;
-        } else if(pairRank2 == -1 && numRank[i] == 2 && pairRank1 != -1){
+        } else if(pairRank2 == -1 && numRank[i] >= 2 && pairRank1 != -1){
             pairRank2 = i+1;
         }
 
         if(threeRank != -1 && pairRank1 != -1){
             vector<Card> out;
+
             copy_if(plrHand.begin(), plrHand.end(), back_inserter(out),
             [threeRank](Card c) { return c.getRank() == threeRank; });
 
             copy_if(plrHand.begin(), plrHand.end(), back_inserter(out),
-            [pairRank1](Card c) { return c.getRank() == pairRank1; });
+            [pairRank1, &out](Card c) {if(out.size() >= 5){return false;} return c.getRank() == pairRank1; });
 
             Deck outs(out, 3);
             return outs;
@@ -130,7 +150,7 @@ Deck Player::highHand(const Deck& communityCards){
     if(flushSuit != -1){
         vector<Card> out;
         copy_if(plrHand.begin(), plrHand.end(), back_inserter(out),
-        [flushSuit, out](Card c) { if(out.size() >= 5){return false;} return c.getSuit() == flushSuit; });
+        [flushSuit, &out](Card c) { if(out.size() >= 5){return false;} return c.getSuit() == flushSuit; });
 
         Deck outs(out, 4);
         return outs;
@@ -181,7 +201,7 @@ Deck Player::highHand(const Deck& communityCards){
         vector<Card> out;
         copy_if(plrHand.begin(), plrHand.end(), back_inserter(out),
         [pairRank1](Card c) { return c.getRank() == pairRank1; });
-        
+  
         copy_if(plrHand.begin(), plrHand.end(), back_inserter(out),
         [pairRank2](Card c) { return c.getRank() == pairRank2; });
 
