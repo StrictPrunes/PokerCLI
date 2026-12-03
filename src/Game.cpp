@@ -443,3 +443,7 @@ void Game::gameState(){
     }
     cout << "Pot: " << pot << " | Highest Bet: " << highBet << endl;
 }
+
+void Game::removePlayer(int index){
+    players.erase(players.begin() + index);
+}

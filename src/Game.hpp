@@ -37,6 +37,8 @@ class Game {
         //resets game to its default state
         void gameState();
         //displays game data like current players and their bets
+        void removePlayer(int index);
+        //removes a player from the game
 
         vector<Player> getPlayers();
         //returns current players

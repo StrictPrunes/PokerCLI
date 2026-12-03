@@ -10,7 +10,7 @@ int startScreen(int& contGame, bool prevGame);
 void rules();
 void playerCreation(const vector<Player>& players, Game& game);
 int startSelection(int& contGame, bool& prevGame, Game& game);
-void gameOverScreen(vector<Player> players);
+bool gameOver(Game& game);
 
 int main(){
     Game game;
@@ -35,18 +35,14 @@ int main(){
         
         game.showdown(); 
         
-        vector<Player> players = game.getPlayers();
-        bool gameOver = false;
-        for(Player& player : players){
-            if(player.getChips() <= 0){
-                gameOver = true;
-                break;
-            }
-        }
-
-        if(gameOver){
-            gameOverScreen(players);
+        bool isGameOver = gameOver(game);
+        
+        if(isGameOver) {  
             prevGame = false;
+            cout << "\nOnly 1 player remaining. Game is Over.\n";
+            cout << "\nPress ENTER to return to the main menu...\n";
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cin.get();
             ins = startSelection(contGame, prevGame, game);
             continue;
         }
@@ -70,28 +66,30 @@ int main(){
     return 0;
 }
 
-void gameOverScreen(vector<Player> players){
-    Game::topBanner("GAME OVER");
-    cout << "Game over!\n\n";
-    for(Player& player : players){
-        if(player.getChips() <= 0){
-            cout << player.getName() << " lost due to having no chips left.\n";
+bool gameOver(Game& game){
+    int playersLost = 0;
+    vector<Player> p = game.getPlayers();
+    cout << endl;
+    for(int i = 0; i < p.size(); i++){
+        if(p[i].getChips() <= 0){
+            cout << p[i].getName() << " lost due to having no chips left and was removed from the game.\n";
+            game.removePlayer(i);
+            playersLost++;
         }
     }
+
     cout << "\nPlayers remaining with chips:\n";
-    bool remainingPlayers = false;
-    for(Player& player : players){
+    for(Player& player : p){
         if(player.getChips() > 0){
             cout << player.getName() << ": " << player.getChips() << " chips\n";
-            remainingPlayers = true;
         }
     }
-    if(!remainingPlayers){
-        cout << "None\n";
+
+    if(playersLost == p.size() - 1){
+        return true;
     }
-    cout << "\nPress ENTER to return to the main menu...\n";
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-    cin.get();
+
+    return false;
 }
 
 int startScreen(int& contGame, bool prevGame){
