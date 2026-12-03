@@ -251,7 +251,6 @@ void Game::bettingRound(){
         addCard(baseDeck.drawTopCard());
     }
     currentRound++; // increment the round after dealing cards
-    currentDealer++; //Cycle dealer to nex player
 }
 
 void Game::showdown(){

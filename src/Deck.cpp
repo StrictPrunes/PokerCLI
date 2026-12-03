@@ -121,11 +121,13 @@ bool operator<(const Deck& d1, const Deck& d2){
 }
 
 bool operator==(const Deck& deck1, const Deck& deck2){
-    if(deck1.handType == deck2.handType){
-    for (size_t i = 0; i < deck1.cards.size() && i < deck2.cards.size(); ++i) {
-        if (deck1.cards[i].getRank() != deck2.cards[i].getRank()) return false;
-        return true;
+    if (deck1.handType != deck2.handType || deck1.cards.size() != deck2.cards.size()) {
+        return false;
     }
-}
-    return false;
+    for (size_t i = 0; i < deck1.cards.size(); ++i) {
+        if (deck1.cards[i].getRank() != deck2.cards[i].getRank()) {
+            return false;
+        }
+    }
+    return true;
 }
