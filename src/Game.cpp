@@ -107,7 +107,12 @@ void Game::bettingRound(){
     do{
         for(int j = 0; j < players.size(); j++){
             //start betting after the dealer
-            int i = (currentDealer+j+1) % players.size();
+            int i;
+            if(currentRound == 1){
+                i = (currentDealer+j+3) % players.size();
+            }else{
+                i = (currentDealer+j+1) % players.size();
+            }
             //Only give players who are in the game and have enough chips a turn
             if(players[i].getActive() && players[i].getChips() - players[i].getBet() > 0){
                 bool check2 = false;
