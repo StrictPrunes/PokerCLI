@@ -268,7 +268,7 @@ void Game::showdown(){
     if(winnerCount == 1 || allInPlayer == 0){
 
         if(players[winner].getAllIn() == true){
-            cout << players[winner].getName() << "didn't have enough to match the bet, but will win a partial amount" << endl;
+            cout << players[winner].getName() << " didn't have enough to match the bet, but will win a partial amount" << endl;
             players[winner].setActive(true);
             players[winner].setAllIn(false);
 
