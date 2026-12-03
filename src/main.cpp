@@ -72,11 +72,22 @@ int main(){
 
 void gameOverScreen(vector<Player> players){
     Game::topBanner("GAME OVER");
-    cout << "The game is over. The following player(s) ran out of chips:\n\n";
+    cout << "Game over!\n\n";
     for(Player& player : players){
         if(player.getChips() <= 0){
-            cout << player.getName() << "\n";
+            cout << player.getName() << " lost due to having no chips left.\n";
         }
+    }
+    cout << "\nPlayers remaining with chips:\n";
+    bool remainingPlayers = false;
+    for(Player& player : players){
+        if(player.getChips() > 0){
+            cout << player.getName() << ": " << player.getChips() << " chips\n";
+            remainingPlayers = true;
+        }
+    }
+    if(!remainingPlayers){
+        cout << "None\n";
     }
     cout << "\nPress ENTER to return to the main menu...\n";
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
