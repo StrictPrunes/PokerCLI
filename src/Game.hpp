@@ -35,6 +35,8 @@ class Game {
         //gets current round
         void newGame();
         //resets game to its default state
+        void gameState();
+        //displays game data like current players and their bets
 
         vector<Player> getPlayers();
         //returns current players
