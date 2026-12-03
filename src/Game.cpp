@@ -281,7 +281,7 @@ void Game::showdown(){
 
     //Determine if multiple players have the same strength hand
      for (int i = 0; i < players.size(); i++) {
-        if(players[i].highHand(communityCards) == players[winner].highHand(communityCards)){
+        if(players[i].highHand(communityCards) == players[winner].highHand(communityCards) && (players[i].getActive() || players[i].getAllIn())){
             winnerCount++;
             if(players[i].getAllIn()){
                 allInPlayer++;
@@ -324,14 +324,14 @@ void Game::showdown(){
             }
         }
 
-    //Logic if their are multiple winner who didn't bet the same amount
+    //Logic if their are multiple winners who didn't bet the same amount
     } else {
         int winnerPot = 0;
         int tempPot = 0;
         int highBet = 0;
         //Determine total contributions from winners to divide pot accordingly
         for(int i = 0; i < players.size(); i++){
-            if(players[i].highHand(communityCards) == players[winner].highHand(communityCards)){
+            if(players[i].highHand(communityCards) == players[winner].highHand(communityCards) && (players[i].getActive() || players[i].getAllIn())){
                 winnerPot += players[i].getBet();
                 if(players[i].getBet() > highBet){
                     highBet = players[i].getBet();
@@ -349,7 +349,7 @@ void Game::showdown(){
         }
         //Display all winners and award each a partial amount of the pot
         for(int i = 0; i < players.size(); i++){
-            if(players[i].highHand(communityCards) == players[winner].highHand(communityCards)){
+            if(players[i].highHand(communityCards) == players[winner].highHand(communityCards) && (players[i].getActive() || players[i].getAllIn())){
                 cout << "\n*** WINNER: " << players[i].getName() << " wins " << tempPot * (players[i].getBet() / winnerPot) << " chips! ***\n";
                 players[i].awardChips(tempPot * (players[i].getBet() / winnerPot));
             }
