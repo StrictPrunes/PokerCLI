@@ -10,6 +10,7 @@ int startScreen(int& contGame, bool prevGame);
 void rules();
 void playerCreation(const vector<Player>& players, Game& game);
 int startSelection(int& contGame, bool& prevGame, Game& game);
+void gameOverScreen(vector<Player> players);
 
 int main(){
     Game game;
@@ -33,6 +34,22 @@ int main(){
         }
         
         game.showdown(); 
+        
+        vector<Player> players = game.getPlayers();
+        bool gameOver = false;
+        for(Player& player : players){
+            if(player.getChips() <= 0){
+                gameOver = true;
+                break;
+            }
+        }
+
+        if(gameOver){
+            gameOverScreen(players);
+            prevGame = false;
+            ins = startSelection(contGame, prevGame, game);
+            continue;
+        }
 
         game.resetRound(); 
         cout << "\nWould you like to:\n1. Continue to next round.\n2. Return to main menu.\n";
@@ -51,6 +68,19 @@ int main(){
     cout << "\33[?1049l"; //exit alternate screen buffer window
     
     return 0;
+}
+
+void gameOverScreen(vector<Player> players){
+    Game::topBanner("GAME OVER");
+    cout << "The game is over. The following player(s) ran out of chips:\n\n";
+    for(Player& player : players){
+        if(player.getChips() <= 0){
+            cout << player.getName() << "\n";
+        }
+    }
+    cout << "\nPress ENTER to return to the main menu...\n";
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    cin.get();
 }
 
 int startScreen(int& contGame, bool prevGame){
